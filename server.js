@@ -1,4 +1,5 @@
 require("dotenv").config();
+const path = require("path");
 console.log("🔥 NEW SERVER FILE RUNNING");
 const express = require("express");
 const mongoose = require("mongoose");
@@ -69,7 +70,7 @@ const authenticateToken = (req, res, next) => {
   });
 };
 app.get("/", (req, res) => {
-  res.send("Server is working");
+  res.sendFile(path.join(__dirname, "index.html"));
 });
 
 app.get("/config", (req, res) => {
