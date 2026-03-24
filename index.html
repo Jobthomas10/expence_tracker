@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    body {
+      font-family: "Outfit", Arial, sans-serif;
+      background: linear-gradient(125deg, #a1a4c8 0%, hsl(183, 90%, 48%) 50%, #c1c3cc 100%);
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      color: #ffffff;      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* General responsive improvements */
+    
+
+    
+
+
+    * {
+      box-sizing: border-box;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: "Playfair Display", Georgia, serif;
+      letter-spacing: 0.2px;
+    }
+
+    p, span, small, label, button, input, select, a, li, strong {
+      font-family: "Outfit", Arial, sans-serif;
+    }
+
+    @media (max-width: 1024px) {
+      body {
+        padding: 10px;
+      }    }
+
+    .container {
+      width: min(1200px, 100%);
+      margin-top: 20px;
+      position: relative;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .h4{
+      color:blqqck
+    }
+
+    .page-header {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 18px;
+    }
+
+    .page-header h2 {
+      color: #0f1b3d;
+      font-size: clamp(24px, 3vw, 34px);
+      margin: 0;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-header p {
+      margin: 0;
+      color: #6f7d99;
+      font-size: 16px;
+    }
+
+    .tabs {
+      display: flex;
+      border: 1px solid #e6e9f2;
+      border-radius: 999px;
+      padding: 4px;
+      margin-bottom: 20px;
+      background: #fff;
+      width: fit-content;
+      gap: 8px;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: #fff;
+      color: #566183;
+      cursor: pointer;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .tab.active {
+      background: #02092e;
+      color: #fff;
+      border-color: #02092e;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .card {
+      background: #f3efef;
+      padding: 18px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 20px rgba(45, 64, 93, 0.06);
+      color: #0b0d13;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 12px;
+      font-size: 18px;
+      color: #172a51;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .overview-box {
+      background: #e3e4e6;
+      border: 1px solid #c0c9d4;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .overview-box h4 {
+      margin: 0;
+      font-size: 13px;
+      color: #1a202c;
+    }
+
+    .overview-box p {
+      margin: 4px 0 0;
+      font-size: 18px;
+      font-weight: 700;
+      color: #000000;
+    }
+
+    .overview-box small {
+      color: #2d3748;
+    }
+
+    .budget-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 12px;
+      color: white;
+    }
+
+    .budget-display {
+      text-align: center;
+      flex: 1;
+    }
+
+    .budget-amount {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .budget-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .edit-budget-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 6px 6px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.3s ease;
+      width:10vw;
+    }
+
+    .edit-budget-btn:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      width: 90%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    .modal-content h3 {
+      margin-top: 0;
+      color: #2c3e50;
+    }
+
+    .modal-content input {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e1e8ed;
+      border-radius: 8px;
+      font-size: 16px;
+      margin: 20px 0;
+      box-sizing: border-box;
+    }
+
+    .modal-content input:focus {
+      border-color: #667eea;
+      outline: none;
+    }
+
+    .modal-buttons {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .cancel-btn {
+      padding: 10px 20px;
+      background: #f8f9fa;
+      color: #6c757d;
+      border: 1px solid #dee2e6;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .save-btn {
+      padding: 10px 20px;
+      background: #02092e;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .save-btn:hover {
+      box-shadow: 0 4px 12px rgba(2, 9, 46, 0.3);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: center;
+    }
+
+    .form-grid input,
+    .form-grid select,
+    .form-grid input[type="date"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #dde3f2;
+      background: #f7faff;
+      color: #1b2a55;
+      font-size: 15px;
+    }
+
+    .add-btn {
+      margin-top: 14px;
+      width: 100%;
+      background: #02092e;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .add-btn:hover {
+      box-shadow: 0 8px 16px rgba(2, 9, 46, 0.25);
+    }
+
+    .transactions-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+
+    .transactions-list li {
+      border: 1px solid #e5eaf7;
+      border-radius: 12px;
+      background: #fff;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .small-chart-card {
+      max-width: 420px;
+      padding: 12px;
+    }
+
+    .small-chart-card h3 {
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    .small-chart-card canvas {
+      width: 100% !important;
+      height: 140px !important;
+      display: block;
+    }
+
+    .transaction-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .transaction-meta strong {
+      font-size: 16px;
+      color: #172a51;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #e7f4ff;
+      color: #1262c3;
+      font-weight: 700;
+    }
+
+    .transaction-amount {
+      font-weight: 700;
+      font-size: 18px;
+      color: #0d1e46;
+    }
+
+    .empty-transactions {
+      justify-content: center !important;
+      color: #64748b;
+      font-weight: 600;
+    }
+
+    .transaction-date {
+      font-size: 12px;
+      color: #8391ab;
+    }
+
+    /* maintain existing responsive rules */
+    @media (max-width: 768px) {
+      .container { padding: 15px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .tabs { width: 100%; }
+    }
+
+
+      .card {
+        margin-bottom: 12px;
+        padding: 12px;
+      }
+
+      .summary {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .box {
+        width: 100%;
+        margin: 0;
+        padding: 12px;
+      }
+
+      .radio-group {
+        gap: 15px;
+      }
+
+      li {
+        padding: 12px;
+        font-size: 14px;
+      }
+    
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 0 10px;
+        margin-top: 15px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      .card {
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .auth-card {
+        padding: 20px 15px;
+      }
+
+      .radio-group {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .radio-label {
+        width: 100%;
+      }
+
+      button {
+        padding: 12px;
+        font-size: 16px;
+      }
+    }
+
+    h2 {
+      text-align: center;
+      color: #ffffff;
+      margin-bottom: 20px;
+    }
+
+    h3 {
+      color: #1a237e;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 50%, #e9ecef 100%);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+      color: #1a237e;
+    }
+
+    .summary {
+      display: flex;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+    }
+
+    .overview-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #ffffff;
+    }
+
+    .overview-icon {
+      font-size: 24px;
+    }
+
+    .overview-box h4 {
+      margin: 0;
+      font-size: 14px;
+      color: #2d1919;
+    }
+
+    .overview-box p {
+      margin: 5px 0;
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .overview-box small {
+      color: #201515;
+    }
+
+    .box {
+      width: 30%;
+      padding: 10px;
+      border-radius: 8px;
+      color: rgb(239, 237, 237);
+      margin: 0 5px;
+    }
+
+    .income { background: linear-gradient(135deg, #4CAF50, #66BB6A); }
+    .expense { background: linear-gradient(135deg, #FF5722, #F4511E); }
+    .balance { background: linear-gradient(135deg, #00BCD4, #0097A7); }
+
+    input, select {
+      width: 95%;
+      padding: 10px;
+      margin-top: 8px;
+      border-radius: 6px;
+      border: 1px solid #6b6767;
+    }
+
+    .radio-group {
+      margin-top: 8px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .radio-label input[type="radio"] {
+      margin: 0;
+      margin-right: 8px;
+      width: auto;
+    }
+
+    .radio-text {
+      color: #1a237e;
+    }
+
+    .clear-btn {
+      background: linear-gradient(135deg, #ff4444, #cc0000);
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      width: 100%;
+      transition: all 0.3s ease;
+    }
+
+    .clear-btn:hover {
+      background: linear-gradient(135deg, #cc0000, #990000);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(255, 68, 68, 0.3);
+    }
+
+    .undo-btn {
+      margin-top: 10px;
+      background: linear-gradient(135deg, #42a5f5, #1e88e5);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      width: 100%;
+    }
+
+    .undo-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(66, 165, 245, 0.3);
+    }
+
+    #auth-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      width: 100vw;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      box-sizing: border-box;
+      flex-direction: column;
+      perspective: 1000px; /* For 3D effect */
+    }
+
+    #app-container {
+      display: none;
+      min-height: 100vh;
+      width: 100vw;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    #app-container .container {
+      background: #f8f9fc;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(21, 32, 62, 0.08);
+      width: min(1200px, 100%);
+      margin: 20px auto 0;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    #app-container .container h2 {
+      color: #2c3e50;
+    }
+
+    #auth-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="80" cy="80" r="2" fill="rgba(255,255,255,0.1)"/><circle cx="40" cy="60" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="60" cy="30" r="1.5" fill="rgba(255,255,255,0.1)"/></svg>');
+      opacity: 0.5;
+    }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 450px;
+      text-align: center;
+      position: absolute;
+      z-index: 1;
+      animation: slideUp 0.6s ease-out;
+      margin: 0 auto;
+      transform: translateX(0) rotateY(0deg);
+      transition: all 0.6s ease;
+      transform-style: preserve-3d;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .auth-card h2 {
+      color: #2c3e50;
+      margin-bottom: 30px;
+      font-size: 28px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .auth-card input {
+      width: 100%;
+      padding: 15px 20px;
+      border: 2px solid #e1e8ed;
+      border-radius: 12px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.8);
+      transition: all 0.3s ease;
+      box-sizing: border-box;
+    }
+
+    .auth-card input:focus {
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      outline: none;
+      background: #f3efef;
+    }
+
+    .auth-card input::placeholder {
+      color: #8fa6bd;
+      font-weight: 400;
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #838db9;
+      font-size: 18px;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .input-icon:hover {
+      color: #764ba2;
+    }
+
+    .password-toggle {
+      right: 45px !important;
+    }
+
+    .auth-card button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: rgb(246, 240, 240);
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-card button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+
+    .auth-card button:hover::before {
+      left: 100%;
+    }
+
+    .auth-card button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .auth-card button:active {
+      transform: translateY(0);
+    }
+
+    .divider {
+      margin: 25px 0;
+      position: relative;
+      text-align: center;
+      color: #6c757d;
+      font-size: 14px;
+    }
+
+    .divider::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: #e9ecef;
+    }
+
+    .divider span {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 0 15px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .social-login {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .social-btn {
+      flex: 1;
+      padding: 12px;
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #495057;
+    }
+
+    .social-icon {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      display: inline-block;
+    }
+
+    .social-btn:hover {
+      border-color: #667eea;
+      background: #f8f9fa;
+    }
+
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 15px 0;
+      font-size: 14px;
+    }
+
+    .checkbox-group label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #6c757d;
+    }
+
+    .checkbox-group input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
+
+    .auth-card p {
+      margin-top: 20px;
+      color: #6c757d;
+      font-size: 14px;
+    }
+
+    .auth-card a {
+      color: #667eea;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .auth-card a:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+
+    .error-message {
+      background: #fee;
+      color: #c53030;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid #c53030;
+      display: none;
+      font-size: 14px;
+    }
+
+    .success-message {
+      background: #e6fffa;
+      color: #2f855a;
+      padding: 10px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border-left: 4px solid #2f855a;
+      display: none;
+      font-size: 14px;
+    }
+
+    /* Form transitions */
+    .auth-card.hidden {
+      opacity: 0;
+      transform: translateX(-20px) rotateY(-15deg) scale(0.95);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .auth-card.visible {
+      opacity: 1;
+      transform: translateX(0) rotateY(0deg) scale(1);
+      pointer-events: all;
+      z-index: 2;
+    }
+
+    .auth-card.behind {
+      opacity: 0.8;
+      transform: translateX(10px) rotateY(5deg) scale(0.98);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 768px) {
+      #auth-container {
+        padding: 10px;
+      }
+
+      .auth-card {
+        padding: 30px 20px;
+        max-width: 100%;
+        margin: 0 10px;
+        border-radius: 15px;
+      }
+
+      .auth-card h2 {
+        font-size: 24px;
+        margin-bottom: 25px;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .auth-card input {
+        padding: 12px 15px;
+        font-size: 16px; /* Prevents zoom on iOS */
+      }
+
+      .auth-card button {
+        padding: 14px;
+        font-size: 16px;
+      }
+
+      .social-login {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .social-btn {
+        width: 100%;
+      }
+
+      .checkbox-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 25px 15px;
+      }
+
+      .auth-card h2 {
+        font-size: 22px;
+      }
+
+      .divider span {
+        font-size: 12px;
+      }
+    }
+
+    button {
+      margin-top: 10px;
+      width: 100%;
+      padding: 10px;
+      background: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    li {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      margin-bottom: 8px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      border-left: 4px solid #1a237e;
+    }
+
+    /* Navbar Styles */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 15px 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-brand h1 {
+      color: white;
+      margin: 0;
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 10px;
+    }
+
+    .nav-tab {
+      padding: 8px 16px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgb(42, 21, 21);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .nav-tab:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .nav-tab.active {
+      background: rgb(196, 192, 225);
+      color: #667eea;
+    }
+
+    .nav-account {
+      position: relative;
+    }
+
+    .account-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .account-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .account-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      min-width: 150px;
+      display: none;
+      z-index: 1000;
+    }
+
+    .account-dropdown a {
+      display: block;
+      padding: 10px 15px;
+      color: #333;
+      text-decoration: none;
+      border-radius: 4px;
+      transition: background 0.3s ease;
+    }
+
+    .account-dropdown a:hover {
+      background: #f8f9fa;
+    }
+
+    .account-dropdown.show {
+      display: block;
+    }
+
+    .profile-modal-content,
+    .settings-modal-content {
+      max-width: 460px;
+      text-align: left;
+    }
+
+    .profile-avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .profile-avatar {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 3px solid #d7def2;
+      object-fit: cover;
+      background: #edf2ff;
+    }
+
+    .profile-field {
+      margin-bottom: 12px;
+    }
+
+    .profile-field label {
+      display: block;
+      margin-bottom: 6px;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .profile-field input {
+      width: 100%;
+      margin-top: 0;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 0;
+      color: #1f2937;
+    }
+
+    .theme-switch {
+      position: relative;
+      display: inline-block;
+      width: 52px;
+      height: 30px;
+    }
+
+    .theme-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .theme-slider {
+      position: absolute;
+      inset: 0;
+      border-radius: 30px;
+      cursor: pointer;
+      background: #cbd5e1;
+      transition: 0.3s;
+    }
+
+    .theme-slider::before {
+      content: "";
+      position: absolute;
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      top: 4px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: 0.3s;
+    }
+
+    .theme-switch input:checked + .theme-slider {
+      background: #4f46e5;
+    }
+
+    .theme-switch input:checked + .theme-slider::before {
+      transform: translateX(22px);
+    }
+
+    body.dark-theme #app-container {
+      background: linear-gradient(135deg, #151b2f 0%, #1e2b4f 60%, #1c2842 100%);
+    }
+
+    body.dark-theme #app-container .container {
+      background: #111827;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    body.dark-theme .card,
+    body.dark-theme .transactions-list li,
+    body.dark-theme .modal-content,
+    body.dark-theme .account-dropdown {
+      background: #1f2937;
+      color: #f3f4f6;
+      border-color: #334155;
+    }
+
+    body.dark-theme h2,
+    body.dark-theme h3,
+    body.dark-theme h4,
+    body.dark-theme .profile-field label,
+    body.dark-theme .toggle-row {
+      color: #f3f4f6;
+    }
+
+    body.dark-theme .transaction-date,
+    body.dark-theme .overview-box small {
+      color: #cbd5e1;
+    }
+
+    body.dark-theme input,
+    body.dark-theme select {
+      background: #0f172a;
+      color: #f3f4f6;
+      border-color: #334155;
+    }
+
+    body.dark-theme .nav-tab {
+      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    body.dark-theme .nav-tab.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    body.dark-theme .navbar {
+      background: linear-gradient(135deg, #1f2a44 0%, #27365a 100%);
+    }
+
+    body.dark-theme .account-btn {
+      color: #f8fafc;
+      border-color: rgba(248, 250, 252, 0.35);
+      background: rgba(248, 250, 252, 0.08);
+    }
+
+    body.dark-theme .account-dropdown a {
+      color: #f1f5f9;
+    }
+
+    body.dark-theme .account-dropdown a:hover {
+      background: #334155;
+    }
+
+    body.dark-theme .overview-box {
+      background: #273449;
+      border-color: #3b4b63;
+      color: #f8fafc;
+    }
+
+    body.dark-theme .overview-box h4,
+    body.dark-theme .overview-box p,
+    body.dark-theme .transaction-amount,
+    body.dark-theme .budget-amount,
+    body.dark-theme .budget-label {
+      color: #f8fafc;
+    }
+
+    body.dark-theme .category-pill {
+      background: #1e3a8a;
+      color: #dbeafe;
+    }
+
+    body.dark-theme li {
+      background: #1f2937;
+      border-left-color: #60a5fa;
+      color: #f8fafc;
+    }
+
+    body.dark-theme .cancel-btn {
+      background: #334155;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+
+    body.dark-theme .transaction-meta strong {
+      color: #f8fafc;
+    }
+
+    body.dark-theme .empty-transactions {
+      color: #94a3b8;
+    }
+
+    body.dark-theme .save-btn,
+    body.dark-theme .add-btn,
+    body.dark-theme .clear-btn,
+    body.dark-theme .undo-btn,
+    body.dark-theme .edit-budget-btn {
+      color: #f8fafc;
+    }
+
+    body.dark-theme #auth-container {
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #1f2937 100%);
+    }
+
+    body.dark-theme .auth-card {
+      background: rgba(15, 23, 42, 0.88);
+      border-color: rgba(148, 163, 184, 0.25);
+      box-shadow: 0 20px 40px rgba(2, 6, 23, 0.55);
+    }
+
+    body.dark-theme .auth-card h2,
+    body.dark-theme .auth-card p,
+    body.dark-theme .checkbox-group label,
+    body.dark-theme .divider {
+      color: #e2e8f0;
+    }
+
+    body.dark-theme .divider::before {
+      background: #334155;
+    }
+
+    body.dark-theme .divider span {
+      background: rgba(15, 23, 42, 0.88);
+      color: #e2e8f0;
+    }
+
+    body.dark-theme .auth-card input {
+      background: #0b1220;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    body.dark-theme .auth-card input::placeholder {
+      color: #94a3b8;
+    }
+
+    body.dark-theme .auth-card input:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 3px rgba(129, 140, 248, 0.18);
+      background: #0b1220;
+    }
+
+    body.dark-theme .input-icon {
+      color: #a5b4fc;
+    }
+
+    body.dark-theme .input-icon:hover {
+      color: #c4b5fd;
+    }
+
+    body.dark-theme .social-btn {
+      background: #0b1220;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
+    body.dark-theme .social-btn:hover {
+      background: #111827;
+      border-color: #6366f1;
+    }
+
+    body.dark-theme .auth-card a {
+      color: #a5b4fc;
+    }
+
+    body.dark-theme .auth-card a:hover {
+      color: #c4b5fd;
+    }
+
+    body.dark-theme .error-message {
+      background: rgba(127, 29, 29, 0.25);
+      color: #fecaca;
+      border-left-color: #ef4444;
+    }
+
+    body.dark-theme .success-message {
+      background: rgba(6, 78, 59, 0.25);
+      color: #bbf7d0;
+      border-left-color: #10b981;
+    }
+
+    /* Responsive navbar */
+    @media (max-width: 768px) {
+      .navbar {
+        flex-direction: column;
+        gap: 15px;
+        padding: 10px;
+      }
+
+      .nav-brand h1 {
+        font-size: 20px;
+      }
+
+      .nav-tabs {
+        order: 2;
+        width: 100%;
+      }
+
+      .nav-account {
+        order: 1;
+        align-self: flex-end;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="auth-container">
+  <!-- LOGIN FORM -->
+  <div class="auth-card visible" id="login-form">
+    <h2>🔐 Welcome Back</h2>
+
+    <div id="login-error" class="error-message"></div>
+    <div id="login-success" class="success-message"></div>
+
+    <form onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <input id="login-email" type="email" placeholder="Email Address" required>
+        <span class="input-icon">📧</span>
+      </div>
+
+      <div class="form-group">
+        <input id="login-password" type="password" placeholder="Password" required>
+        <span class="input-icon password-toggle" onclick="togglePassword('login-password')">👁️</span>
+        <span class="input-icon">🔒</span>
+      </div>
+
+      <div class="checkbox-group">
+        <label>
+          <input type="checkbox" id="remember-me">
+          Remember me
+        </label>
+        <a href="#" onclick="showForgotPassword()">Forgot password?</a>
+      </div>
+
+      <button type="submit" id="login-btn">Login</button>
+    </form>
+
+    <div class="divider">
+      <span>or continue with</span>
+    </div>
+
+    <div class="social-login">
+      <div id="google-login-btn"></div>
+      <button class="social-btn" onclick="loginWithGithub()">
+        <img class="social-icon" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png" alt="GitHub logo">
+        GitHub
+      </button>
+    </div>
+
+    <p>Don't have an account? <a href="#" onclick="showRegister()">Create one here</a></p>
+  </div>
+
+  <!-- REGISTER FORM -->
+  <div class="auth-card hidden" id="register-form">
+    <h2>📝 Create Account</h2>
+
+    <div id="register-error" class="error-message"></div>
+    <div id="register-success" class="success-message"></div>
+
+    <form onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <input id="register-username" type="text" placeholder="Username" required>
+        <span class="input-icon">👤</span>
+      </div>
+
+      <div class="form-group">  
+        <input id="register-email" type="email" placeholder="Email Address" required>
+        <span class="input-icon">📧</span>
+      </div>
+
+      <div class="form-group">
+        <input id="register-password" type="password" placeholder="Password" minlength="6" required>
+        <span class="input-icon password-toggle" onclick="togglePassword('register-password')">👁️</span>
+        <span class="input-icon">🔒</span>
+      </div>
+
+      <div class="checkbox-group">
+        <label>
+          <input type="checkbox" required>
+          I agree to the Terms & Privacy
+        </label>
+      </div>
+
+      <button type="submit" id="register-btn">Create Account</button>
+    </form>
+
+    <div class="divider">
+      <span>or sign up with</span>
+    </div>
+
+    <div class="social-login">
+      <div id="google-register-btn"></div>
+      <button class="social-btn" onclick="registerWithGithub()">
+        <span>💻</span> GitHub
+      </button>
+    </div>
+
+    <p>Already have an account? <a href="#" onclick="showLogin()">Sign in here</a></p>
+  </div>
+</div>
+
+<div id="app-container" style="display: none;">
+  <nav class="navbar">
+    <div class="nav-brand">
+      <h1>🧾 Expense Tracker</h1>
+    </div>
+    
+    <div class="nav-account">
+      <div class="account-menu">
+        <button class="account-btn" onclick="toggleAccountMenu()">👤 Account</button>
+        <div class="account-dropdown" id="account-dropdown">
+          <a href="#" onclick="showProfile(); return false;">Profile</a>
+          <a href="#" onclick="showSettings(); return false;">Settings</a>
+          <a href="#" onclick="logout(); return false;">Logout</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="profile-modal" class="modal" style="display: none;">
+    <div class="modal-content profile-modal-content">
+      <h3>My Profile</h3>
+      <div class="profile-avatar-wrap">
+        <img id="profile-photo-preview" class="profile-avatar" alt="Profile photo preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Ccircle cx='45' cy='45' r='45' fill='%23dbe4ff'/%3E%3Ccircle cx='45' cy='34' r='16' fill='%23839cff'/%3E%3Cpath d='M18 76c5-14 16-21 27-21s22 7 27 21' fill='%23839cff'/%3E%3C/svg%3E">
+      </div>
+      <div class="profile-field">
+        <label for="profile-name">Name</label>
+        <input id="profile-name" type="text" placeholder="Your name">
+      </div>
+      <div class="profile-field">
+        <label for="profile-email">Email</label>
+        <input id="profile-email" type="email" placeholder="you@example.com">
+      </div>
+      <div class="profile-field">
+        <label for="profile-photo-input">Profile Photo</label>
+        <input id="profile-photo-input" type="file" accept="image/*">
+      </div>
+      <div class="modal-buttons">
+        <button onclick="hideProfileModal()" class="cancel-btn">Close</button>
+        <button onclick="saveProfile()" class="save-btn">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-modal" class="modal" style="display: none;">
+    <div class="modal-content settings-modal-content">
+      <h3>Settings</h3>
+      <div class="toggle-row">
+        <span>Dark Theme</span>
+        <label class="theme-switch">
+          <input id="dark-theme-toggle" type="checkbox" onchange="toggleDarkTheme(this.checked)">
+          <span class="theme-slider"></span>
+        </label>
+      </div>
+      <div class="modal-buttons">
+        <button onclick="hideSettingsModal()" class="cancel-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+<div class="container">
+  <div class="nav-tabs">
+      <div class="nav-tab active" id="tab-overview" onclick="openTab('overview')">Overview</div>
+      <div class="nav-tab" id="tab-expenses" onclick="openTab('expenses')">Expenses</div>
+    </div>
+
+  <div id="overview-section" class="tab-content active">
+    <div class="card">
+      <h3>Budget Overview</h3>
+      <div class="budget-header">
+        <div class="budget-display">
+          <div class="budget-amount">₹<span id="budget">0</span></div>
+          <div class="budget-label">Monthly Budget</div>
+        </div>
+        <div class="">
+        <button onclick="showBudgetModal()" class="edit-budget-btn">✏️ Edit</button>
+        </div>
+      </div>
+      <div class="overview-grid">
+        <div class="overview-box">
+          <div class="overview-icon">📅</div>
+          <div>
+            <h4>Budget Remaining</h4>
+            <p>₹<span id="budget-remaining">0</span></p>
+            <small>This month</small>
+          </div>
+        </div>
+        <div class="overview-box">
+          <div class="overview-icon">📊</div>
+          <div>
+            <h4>Total Transactions</h4>
+            <p><span id="total-transactions">0</span></p>
+            <small>All time transactions</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <h3>Set Monthly Budget</h3>
+        <input id="budget-input" type="number" placeholder="Enter your monthly budget" min="0" step="0.01" />
+        <div class="modal-buttons">
+          <button onclick="hideBudgetModal()" class="cancel-btn">Cancel</button>
+          <button onclick="setBudget()" class="save-btn">Save Budget</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card small-chart-card">
+      <h3>Expenses by Category</h3>
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div>
+
+  <div id="expenses-section" class="tab-content">
+    <div class="card">
+      <h3>Add New Expense</h3>
+      <div class="form-grid">
+        <input id="title" placeholder="Enter expense description" />
+        <input id="amount" type="number" step="0.01" placeholder="0.00" />
+        <select id="category">
+          <option value="">Select category</option>
+          <option value="Food">Food</option>
+          <option value="Transport">Transport</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Bills">Bills</option>
+          <option value="Shopping">Shopping</option>
+        </select>
+        <input id="date" type="date" value="" />
+      </div>
+      <button class="add-btn" onclick="addExpense()">+ Add Expense</button>
+    </div>
+
+    <div class="card">
+      <h3>Recent Expenses</h3>
+      <ul id="list" class="transactions-list"></ul>
+    </div>
+  </div>
+
+  <div class="card clear-section">
+    <button onclick="clearAll()" class="clear-btn">🗑️ Clear All Transactions</button>
+    <button id="undo-btn" class="undo-btn" style="display: none;" onclick="undoLast()">↶ Undo Last</button>
+  </div>
+
+</div>
+
+<script>
+
+// Authentication functions
+let authToken = localStorage.getItem('authToken');
+let lastExpenseId = null;
+let categoryChartInstance = null;
+let GOOGLE_CLIENT_ID = "";
+const PROFILE_STORAGE_KEY = 'expenseTrackerProfile';
+const THEME_STORAGE_KEY = 'expenseTrackerTheme';
+const ACCOUNT_EMAIL_KEY = 'expenseTrackerAccountEmail';
+const ACCOUNT_NAME_KEY = 'expenseTrackerAccountName';
+const DEFAULT_PROFILE_PHOTO = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Ccircle cx='45' cy='45' r='45' fill='%23dbe4ff'/%3E%3Ccircle cx='45' cy='34' r='16' fill='%23839cff'/%3E%3Cpath d='M18 76c5-14 16-21 27-21s22 7 27 21' fill='%23839cff'/%3E%3C/svg%3E";
+let profileState = {
+  name: '',
+  email: '',
+  photo: DEFAULT_PROFILE_PHOTO
+};
+
+function toDisplayNameFromEmail(email) {
+  const localPart = (email || '').split('@')[0] || '';
+  return localPart
+    .replace(/[._-]+/g, ' ')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .trim();
+}
+
+function getStoredAccountValue(key) {
+  return localStorage.getItem(key) || sessionStorage.getItem(key) || '';
+}
+
+function persistLoginIdentity(email, username, rememberMe) {
+  const displayName = (username || '').trim() || toDisplayNameFromEmail(email);
+  const targetStorage = rememberMe ? localStorage : sessionStorage;
+  const otherStorage = rememberMe ? sessionStorage : localStorage;
+  targetStorage.setItem(ACCOUNT_EMAIL_KEY, email || '');
+  targetStorage.setItem(ACCOUNT_NAME_KEY, displayName || '');
+  otherStorage.removeItem(ACCOUNT_EMAIL_KEY);
+  otherStorage.removeItem(ACCOUNT_NAME_KEY);
+}
+
+function syncProfileWithLoginIdentity(force = false) {
+  const accountEmail = getStoredAccountValue(ACCOUNT_EMAIL_KEY);
+  const accountName = getStoredAccountValue(ACCOUNT_NAME_KEY) || toDisplayNameFromEmail(accountEmail);
+  if (!accountEmail) return;
+  if (force || !profileState.email) profileState.email = accountEmail;
+  if (force || !profileState.name) profileState.name = accountName;
+  saveProfileState();
+}
+
+function showRegister() {
+  const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
+
+  // Create stacking effect: login form goes behind, register form comes forward
+  loginForm.classList.remove('visible');
+  loginForm.classList.add('behind');
+
+  setTimeout(() => {
+    registerForm.classList.remove('hidden');
+    registerForm.classList.add('visible');
+  }, 300);
+}
+
+function showLogin() {
+  const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
+
+  // Reverse the stacking effect
+  registerForm.classList.remove('visible');
+  registerForm.classList.add('hidden');
+
+  setTimeout(() => {
+    loginForm.classList.remove('behind');
+    loginForm.classList.add('visible');
+  }, 300);
+}
+
+function showMessage(elementId, message, type = 'error') {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.style.display = 'block';
+
+  setTimeout(() => {
+    element.style.display = 'none';
+  }, 5000);
+}
+
+function setLoading(buttonId, loading = true) {
+  const button = document.getElementById(buttonId);
+  if (loading) {
+    button.disabled = true;
+    button.innerHTML = '<span>⏳</span> Please wait...';
+  } else {
+    button.disabled = false;
+    button.innerHTML = buttonId === 'login-btn' ? 'Login' : 'Create Account';
+  }
+}
+
+async function handleLogin(event) {
+  event.preventDefault();
+
+  const email = document.getElementById('login-email').value;
+  const password = document.getElementById('login-password').value;
+  const rememberMe = document.getElementById('remember-me').checked;
+
+  if (!email || !password) {
+    showMessage('login-error', 'Please fill in all fields');
+    return;
+  }
+
+  setLoading('login-btn', true);
+
+  try {
+    const response = await fetch('http://localhost:3000/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      completeLogin(data, rememberMe, email);
+    } else {
+      showMessage('login-error', data.error || 'Login failed');
+    }
+  } catch (error) {
+    showMessage('login-error', 'Network error. Please try again.');
+  } finally {
+    setLoading('login-btn', false);
+  }
+}
+
+async function handleRegister(event) {
+  event.preventDefault();
+
+  const username = document.getElementById('register-username').value;
+  const email = document.getElementById('register-email').value;
+  const password = document.getElementById('register-password').value;
+
+  if (!username || !email || !password) {
+    showMessage('register-error', 'Please fill in all fields');
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage('register-error', 'Password must be at least 6 characters');
+    return;
+  }
+
+  setLoading('register-btn', true);
+
+  try {
+    const response = await fetch('http://localhost:3000/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, email, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      showMessage('register-success', 'Registration successful! Please login.', 'success');
+      setTimeout(() => {
+        showLogin();
+      }, 2000);
+    } else {
+      showMessage('register-error', data.error || 'Registration failed');
+    }
+  } catch (error) {
+    showMessage('register-error', 'Network error. Please try again.');
+  } finally {
+    setLoading('register-btn', false);
+  }
+}
+
+function completeLogin(data, rememberMe, fallbackEmail = '') {
+  authToken = data.token;
+  if (rememberMe) {
+    localStorage.setItem('authToken', authToken);
+  } else {
+    sessionStorage.setItem('authToken', authToken);
+  }
+
+  const resolvedEmail = (data.user && data.user.email) || fallbackEmail;
+  const resolvedUsername = data.user && data.user.username;
+  persistLoginIdentity(resolvedEmail, resolvedUsername, rememberMe);
+  syncProfileWithLoginIdentity(true);
+  showMessage('login-success', 'Login successful! Redirecting...', 'success');
+  setTimeout(() => {
+    showApp();
+    loadData();
+  }, 1000);
+}
+
+function initGoogleAuth() {
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) return;
+  if (!GOOGLE_CLIENT_ID) return;
+
+  window.google.accounts.id.initialize({
+    client_id: GOOGLE_CLIENT_ID,
+    callback: handleGoogleCredential
+  });
+
+  const loginBtn = document.getElementById('google-login-btn');
+  if (loginBtn) {
+    loginBtn.innerHTML = '';
+    window.google.accounts.id.renderButton(loginBtn, {
+      theme: document.body.classList.contains('dark-theme') ? 'filled_black' : 'outline',
+      size: 'large',
+      shape: 'pill',
+      text: 'signin_with',
+      width: 180
+    });
+  }
+
+  const registerBtn = document.getElementById('google-register-btn');
+  if (registerBtn) {
+    registerBtn.innerHTML = '';
+    window.google.accounts.id.renderButton(registerBtn, {
+      theme: document.body.classList.contains('dark-theme') ? 'filled_black' : 'outline',
+      size: 'large',
+      shape: 'pill',
+      text: 'signup_with',
+      width: 180
+    });
+  }
+
+  window.google.accounts.id.prompt((notification) => {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      // Keep quiet unless user explicitly clicks Google.
+    }
+  });
+}
+
+async function handleGoogleCredential(response) {
+  if (!response || !response.credential) {
+    showMessage('login-error', 'Google login failed. Please try again.');
+    return;
+  }
+
+  try {
+    const serverResponse = await fetch('http://localhost:3000/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ credential: response.credential })
+    });
+
+    const data = await serverResponse.json();
+    if (!serverResponse.ok) {
+      showMessage('login-error', data.error || 'Google login failed');
+      return;
+    }
+
+    const rememberMe = document.getElementById('remember-me').checked;
+    completeLogin(data, rememberMe, data.user && data.user.email);
+  } catch (error) {
+    showMessage('login-error', 'Network error. Please try again.');
+  }
+}
+
+function loginWithGoogle() {
+  if (!window.google || !window.google.accounts || !window.google.accounts.id) {
+    showMessage('login-error', 'Google SDK not loaded. Please refresh.');
+    return;
+  }
+  if (!GOOGLE_CLIENT_ID) {
+    showMessage('login-error', 'Google login is not configured on server.');
+    return;
+  }
+
+  window.google.accounts.id.prompt((notification) => {
+    if (notification.isNotDisplayed() || notification.isSkippedMoment()) {
+      showMessage('login-error', 'Google sign-in popup was blocked or unavailable. Use the Google button below.');
+    }
+  });
+}
+
+function registerWithGoogle() {
+  loginWithGoogle();
+}
+
+function loginWithGithub() {
+  showMessage('login-error', 'GitHub login coming soon!');
+}
+
+function registerWithGithub() {
+  showMessage('register-error', 'GitHub registration coming soon!');
+}
+
+function showForgotPassword() {
+  showMessage('login-error', 'Password reset coming soon!');
+}
+
+function openTab(tabName) {
+  const tabs = ['overview', 'expenses'];
+  tabs.forEach(tab => {
+    const section = document.getElementById(`${tab}-section`);
+    const tabBtn = document.getElementById(`tab-${tab}`);
+    if (tab === tabName) {
+      section.classList.add('active');
+      tabBtn.classList.add('active');
+    } else {
+      section.classList.remove('active');
+      tabBtn.classList.remove('active');
+    }
+  });
+}
+
+function toggleAccountMenu() {
+  const dropdown = document.getElementById('account-dropdown');
+  dropdown.classList.toggle('show');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+  const accountMenu = document.querySelector('.nav-account');
+  const dropdown = document.getElementById('account-dropdown');
+  if (!accountMenu.contains(event.target)) {
+    dropdown.classList.remove('show');
+  }
+});
+
+// Auto-capitalize user-entered text fields (except email/password)
+document.addEventListener('input', function(event) {
+  const target = event.target;
+  if (!(target instanceof HTMLInputElement)) return;
+
+  if (target.type !== 'text' || target.id === 'login-email' || target.id === 'register-email') {
+    return;
+  }
+
+  const start = target.selectionStart;
+  const end = target.selectionEnd;
+  const capitalizedValue = target.value.replace(/\b\w/g, (char) => char.toUpperCase());
+
+  if (target.value !== capitalizedValue) {
+    target.value = capitalizedValue;
+    if (start !== null && end !== null) {
+      target.setSelectionRange(start, end);
+    }
+  }
+});
+
+function showProfile() {
+  closeAccountMenu();
+  populateProfileModal();
+  document.getElementById('profile-modal').style.display = 'flex';
+}
+
+function showSettings() {
+  closeAccountMenu();
+  const isDark = document.body.classList.contains('dark-theme');
+  const darkThemeToggle = document.getElementById('dark-theme-toggle');
+  darkThemeToggle.checked = isDark;
+  darkThemeToggle.disabled = false;
+  document.getElementById('settings-modal').style.display = 'flex';
+}
+
+function hideProfileModal() {
+  document.getElementById('profile-modal').style.display = 'none';
+}
+
+function hideSettingsModal() {
+  document.getElementById('settings-modal').style.display = 'none';
+}
+
+function closeAccountMenu() {
+  const dropdown = document.getElementById('account-dropdown');
+  if (dropdown) dropdown.classList.remove('show');
+}
+
+function loadProfileState() {
+  try {
+    const rawProfile = localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (rawProfile) {
+      const parsed = JSON.parse(rawProfile);
+      profileState = {
+        name: parsed.name || '',
+        email: parsed.email || '',
+        photo: parsed.photo || DEFAULT_PROFILE_PHOTO
+      };
+    }
+  } catch (error) {
+    profileState = { name: '', email: '', photo: DEFAULT_PROFILE_PHOTO };
+  }
+}
+
+function saveProfileState() {
+  localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profileState));
+}
+
+function populateProfileModal() {
+  const nameInput = document.getElementById('profile-name');
+  const emailInput = document.getElementById('profile-email');
+  const photoPreview = document.getElementById('profile-photo-preview');
+  if (!nameInput || !emailInput || !photoPreview) return;
+  nameInput.value = profileState.name || '';
+  emailInput.value = profileState.email || '';
+  photoPreview.src = profileState.photo || DEFAULT_PROFILE_PHOTO;
+}
+
+function saveProfile() {
+  const nameInput = document.getElementById('profile-name');
+  const emailInput = document.getElementById('profile-email');
+  profileState.name = nameInput.value.trim();
+  profileState.email = emailInput.value.trim();
+  saveProfileState();
+  hideProfileModal();
+  alert('Profile updated successfully.');
+}
+
+function handleProfilePhotoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(loadEvent) {
+    const dataUrl = loadEvent.target && loadEvent.target.result;
+    if (typeof dataUrl === 'string') {
+      profileState.photo = dataUrl;
+      const photoPreview = document.getElementById('profile-photo-preview');
+      if (photoPreview) photoPreview.src = dataUrl;
+      saveProfileState();
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+function applyTheme(theme) {
+  if (theme === 'dark') {
+    document.body.classList.add('dark-theme');
+  } else {
+    document.body.classList.remove('dark-theme');
+  }
+  localStorage.setItem(THEME_STORAGE_KEY, theme);
+}
+
+function toggleDarkTheme(isEnabled) {
+  applyTheme(isEnabled ? 'dark' : 'light');
+  if (authToken) loadData();
+}
+
+async function setBudget() {
+  const budget = document.getElementById('budget-input').value;
+  if (!budget || budget < 0) {
+    alert('Please enter a valid budget amount (0 or greater)');
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:3000/budget", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${authToken}`
+      },
+      body: JSON.stringify({ budget: parseFloat(budget) })
+    });
+
+    const data = await response.json();
+
+    if (response.ok) {
+      hideBudgetModal();
+      loadData(); // Refresh to show new budget
+      alert('Budget set successfully!');
+    } else {
+      alert('Failed to set budget: ' + (data.error || 'Unknown error'));
+    }
+  } catch (error) {
+    alert('Network error: ' + error.message);
+  }
+}
+
+function showBudgetModal() {
+  const modal = document.getElementById('budget-modal');
+  const input = document.getElementById('budget-input');
+  const currentBudget = document.getElementById('budget').innerText;
+  input.value = currentBudget !== '0' ? currentBudget : '';
+  modal.style.display = 'flex';
+  input.focus();
+
+  // Close modal when clicking outside
+  modal.onclick = function(event) {
+    if (event.target === modal) {
+      hideBudgetModal();
+    }
+  };
+
+  // Keyboard support
+  const handleKeydown = function(event) {
+    if (event.key === 'Enter') {
+      setBudget();
+    } else if (event.key === 'Escape') {
+      hideBudgetModal();
+    }
+  };
+
+  input.addEventListener('keydown', handleKeydown);
+
+  // Remove listener when modal closes
+  modal.addEventListener('hide', function() {
+    input.removeEventListener('keydown', handleKeydown);
+  });
+}
+
+function hideBudgetModal() {
+  const modal = document.getElementById('budget-modal');
+  modal.style.display = 'none';
+  document.getElementById('budget-input').value = '';
+  modal.dispatchEvent(new Event('hide'));
+}
+
+function logout() {
+  authToken = null;
+  localStorage.removeItem('authToken');
+  sessionStorage.removeItem('authToken');
+  localStorage.removeItem(ACCOUNT_EMAIL_KEY);
+  localStorage.removeItem(ACCOUNT_NAME_KEY);
+  sessionStorage.removeItem(ACCOUNT_EMAIL_KEY);
+  sessionStorage.removeItem(ACCOUNT_NAME_KEY);
+  showAuth();
+}
+
+function showApp() {
+  document.getElementById('auth-container').style.display = 'none';
+  document.getElementById('app-container').style.display = 'block';
+  loadProfileState();
+  syncProfileWithLoginIdentity(true);
+}
+
+function showAuth() {
+  document.getElementById('app-container').style.display = 'none';
+  document.getElementById('auth-container').style.display = 'flex';
+
+  // Ensure login form is visible and register form is hidden
+  const loginForm = document.getElementById('login-form');
+  const registerForm = document.getElementById('register-form');
+
+  loginForm.classList.remove('hidden', 'behind');
+  loginForm.classList.add('visible');
+  registerForm.classList.remove('visible');
+  registerForm.classList.add('hidden');
+}
+
+// Check if user is already logged in on page load
+window.onload = function() {
+  authToken = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+  loadProfileState();
+  syncProfileWithLoginIdentity(true);
+  const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || 'light';
+  applyTheme(savedTheme);
+  openTab('overview');
+
+  const today = new Date().toISOString().split('T')[0];
+  const dateInput = document.getElementById('date');
+  if (dateInput) dateInput.value = today;
+  const profilePhotoInput = document.getElementById('profile-photo-input');
+  if (profilePhotoInput) {
+    profilePhotoInput.addEventListener('change', handleProfilePhotoUpload);
+  }
+  loadGoogleConfigAndInit();
+
+  if (authToken) {
+    showApp();
+    loadData();
+  } else {
+    showAuth();
+  }
+};
+
+async function loadGoogleConfigAndInit() {
+  try {
+    const response = await fetch('http://localhost:3000/config');
+    if (!response.ok) return;
+    const data = await response.json();
+    GOOGLE_CLIENT_ID = data.googleClientId || "";
+    initGoogleAuth();
+  } catch (error) {
+    // Keep app usable even if config fetch fails
+    GOOGLE_CLIENT_ID = "";
+  }
+}
+
+async function addExpense() {
+  const title = document.getElementById("title").value.trim();
+  const amount = parseFloat(document.getElementById("amount").value);
+  const category = document.getElementById("category").value;
+  const dateValue = document.getElementById('date').value;
+  const type = 'expense';
+
+  if (!title || !amount || !category) {
+    alert('Please fill in all fields (description, amount, category).');
+    return;
+  }
+
+  try {
+    const response = await fetch("http://localhost:3000/add-expense", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${authToken}`
+      },
+      body: JSON.stringify({ title, amount, type, category, date: dateValue || new Date().toISOString() })
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      lastExpenseId = data._id;
+      showUndoButton();
+      document.getElementById('title').value = '';
+      document.getElementById('amount').value = '';
+      document.getElementById('category').value = '';
+      document.getElementById('date').value = '';
+      loadData();
+    } else {
+      const err = await response.json();
+      alert(err.error || 'Failed to add expense');
+    }
+  } catch (error) {
+    alert('Network error, try again');
+  }
+}
+
+function showUndoButton() {
+  const undoBtn = document.getElementById('undo-btn');
+  undoBtn.style.display = 'block';
+  undoBtn.onclick = undoLast;
+  undoBtn.innerHTML = '↶ Undo Last';
+}
+
+function hideUndoButton() {
+  document.getElementById('undo-btn').style.display = 'none';
+}
+
+async function undoLast() {
+  if (!lastExpenseId) return;
+
+  try {
+    await fetch(`http://localhost:3000/delete/${lastExpenseId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${authToken}` }
+    });
+    lastExpenseId = null;
+    hideUndoButton();
+    loadData();
+    alert("Last transaction undone!");
+  } catch (err) {
+    alert("Error undoing: " + err);
+  }
+}
+
+function getTransactionTimestamp(item) {
+  if (item && typeof item._id === 'string' && item._id.length >= 8) {
+    const hexSeconds = parseInt(item._id.slice(0, 8), 16);
+    if (!Number.isNaN(hexSeconds)) return hexSeconds * 1000;
+  }
+  if (item && item.date) {
+    const dateTimestamp = new Date(item.date).getTime();
+    if (!Number.isNaN(dateTimestamp)) return dateTimestamp;
+  }
+  return 0;
+}
+
+async function loadData() {
+  // Fetch budget
+  const budgetRes = await fetch("http://localhost:3000/budget", {
+    headers: {
+      "Authorization": `Bearer ${authToken}`
+    }
+  });
+  const budgetData = await budgetRes.json();
+  const budget = budgetData.budget || 0;
+  document.getElementById("budget").innerText = budget.toFixed(2);
+
+  const res = await fetch("http://localhost:3000/all", {
+    headers: {
+      "Authorization": `Bearer ${authToken}`
+    }
+  });
+  const data = await res.json();
+
+  const sortedData = data
+    .slice()
+    .sort((a, b) => getTransactionTimestamp(b) - getTransactionTimestamp(a));
+
+  let totalExpenses = 0;
+  let thisMonthExpenses = 0;
+  const currentMonth = new Date().getMonth();
+  const currentYear = new Date().getFullYear();
+  const categoryTotals = {};
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  const allExpenses = sortedData.filter(item => item.type === "expense");
+  const recentExpenses = allExpenses.slice(0, 10);
+
+  if (recentExpenses.length === 0) {
+    const emptyLi = document.createElement('li');
+    emptyLi.className = 'empty-transactions';
+    emptyLi.textContent = 'No recent transactions yet.';
+    list.appendChild(emptyLi);
+  }
+
+  allExpenses.forEach(item => {
+    totalExpenses += item.amount;
+    const itemDate = new Date(item.date);
+    if (itemDate.getMonth() === currentMonth && itemDate.getFullYear() === currentYear) {
+      thisMonthExpenses += item.amount;
+    }
+    if (item.category) {
+      categoryTotals[item.category] = (categoryTotals[item.category] || 0) + item.amount;
+    }
+  });
+
+  recentExpenses.forEach(item => {
+      const dateText = item.date ? new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <div class="transaction-meta">
+          <strong>${item.title}</strong>
+          <div class="category-pill">${item.category || 'Uncategorized'}</div>
+          <span class="transaction-date">${dateText}</span>
+        </div>
+        <div class="transaction-amount">₹${item.amount.toFixed(2)}</div>
+      `;
+      list.appendChild(li);
+  });
+
+  const budgetRemaining = budget - thisMonthExpenses;
+  document.getElementById("budget-remaining").innerText = budgetRemaining.toFixed(2);
+  document.getElementById("total-transactions").innerText = sortedData.length;
+
+  renderCharts(categoryTotals);
+}
+
+function renderCharts(categoryTotals) {
+  // Bar chart for expenses by category
+  const ctx = document.getElementById('categoryChart').getContext('2d');
+  const categories = Object.keys(categoryTotals);
+  const amounts = Object.values(categoryTotals);
+  const isDarkTheme = document.body.classList.contains('dark-theme');
+
+  if (categoryChartInstance) {
+    categoryChartInstance.destroy();
+  }
+
+  categoryChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: categories,
+      datasets: [{
+        label: 'Expenses',
+        data: amounts,
+        backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'],
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        x: {
+          ticks: {
+            color: isDarkTheme ? '#e2e8f0' : '#1f2937'
+          },
+          grid: {
+            color: isDarkTheme ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.1)'
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: isDarkTheme ? '#e2e8f0' : '#1f2937',
+            callback: function(value) {
+              return '₹' + value.toFixed(2);
+            }
+          },
+          grid: {
+            color: isDarkTheme ? 'rgba(148, 163, 184, 0.2)' : 'rgba(15, 23, 42, 0.1)'
+          }
+        }
+      },
+      plugins: {
+        legend: {
+          labels: {
+            color: isDarkTheme ? '#f8fafc' : '#1f2937'
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              return '₹' + context.parsed.y.toFixed(2);
+            }
+          }
+        }
+      }
+    }
+  });
+
+}
+
+let lastClearedData = [];
+
+async function clearAll() {
+  if (confirm("Are you sure you want to clear all transactions? You can undo this action.")) {
+    try {
+      // keep a backup for undo
+      const backupRes = await fetch("http://localhost:3000/all", {
+        headers: {
+          "Authorization": `Bearer ${authToken}`
+        }
+      });
+      lastClearedData = await backupRes.json();
+
+      await fetch("http://localhost:3000/clear", {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${authToken}`
+        }
+      });
+      loadData(); // Refresh the display
+
+      const undoBtn = document.getElementById('undo-btn');
+      if (undoBtn) {
+        undoBtn.style.display = 'block';
+        undoBtn.onclick = undoClear;
+        undoBtn.innerHTML = '↩️ Undo Clear';
+      }
+
+      alert("All transactions cleared successfully! Click Undo to restore.");
+    } catch (err) {
+      alert("Error clearing transactions: " + err);
+    }
+  }
+}
+
+async function undoClear() {
+  if (!lastClearedData.length) {
+    alert('Nothing to undo.');
+    return;
+  }
+
+  try {
+    for (const item of lastClearedData) {
+      await fetch("http://localhost:3000/add-expense", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+          title: item.title,
+          amount: item.amount,
+          type: item.type,
+          category: item.category
+        })
+      });
+    }
+
+    lastClearedData = [];
+    const undoBtn = document.getElementById('undo-btn');
+    if (undoBtn) undoBtn.style.display = 'none';
+
+    loadData();
+    alert('Undo successful. Transactions restored.');
+  } catch (err) {
+    alert('Error restoring transactions: ' + err);
+  }
+}
+
+</script>
+
+</body>
+</html>
